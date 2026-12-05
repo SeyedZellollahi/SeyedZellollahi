@@ -1,0 +1,94 @@
+name: Refresh profile cards
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/profile-cards.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: true
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Stats (dark)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&rank_icon=github&hide_border=true&border_radius=12&bg_color=0D1117&title_color=7AA2F7&text_color=C0CAF5&icon_color=BB9AF7&ring_color=7DCFFF
+          path: assets/generated/stats-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Stats (light)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&rank_icon=github&hide_border=true&border_radius=12&bg_color=FFFFFF&title_color=2563EB&text_color=1E293B&icon_color=7C3AED&ring_color=0EA5E9
+          path: assets/generated/stats-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Top languages (dark)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&card_width=340&size_weight=0.5&count_weight=0.5&hide_border=true&border_radius=12&bg_color=0D1117&title_color=7AA2F7&text_color=C0CAF5
+          path: assets/generated/langs-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Top languages (light)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&card_width=340&size_weight=0.5&count_weight=0.5&hide_border=true&border_radius=12&bg_color=FFFFFF&title_color=2563EB&text_color=1E293B
+          path: assets/generated/langs-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Streak (dark)
+        uses: DenverCoder1/github-readme-streak-stats@v1
+        with:
+          options: user=${{ github.repository_owner }}&hide_border=true&border_radius=12&background=0D1117&stroke=2A2F3A&ring=7AA2F7&fire=BB9AF7&currStreakNum=7DCFFF&sideNums=C0CAF5&currStreakLabel=7DCFFF&sideLabels=7AA2F7&dates=565F89
+          path: assets/generated/streak-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Streak (light)
+        uses: DenverCoder1/github-readme-streak-stats@v1
+        with:
+          options: user=${{ github.repository_owner }}&hide_border=true&border_radius=12&background=FFFFFF&stroke=E2E8F0&ring=2563EB&fire=7C3AED&currStreakNum=0F172A&sideNums=1E293B&currStreakLabel=2563EB&sideLabels=7C3AED&dates=64748B
+          path: assets/generated/streak-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Activity graph (dark)
+        uses: maurodesouza/github-readme-activity-graph-action@v1
+        with:
+          username: ${{ github.repository_owner }}
+          options: theme=tokyo-night&hide_border=true&area=true
+          output_path: assets/generated/activity-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Activity graph (light)
+        uses: maurodesouza/github-readme-activity-graph-action@v1
+        with:
+          username: ${{ github.repository_owner }}
+          options: theme=github&hide_border=true&area=true
+          output_path: assets/generated/activity-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit cards
+        run: |
+          ts=$(date -u "+%Y-%m-%d %H:%M UTC")
+          sed -i "s|<!-- LAST_UPDATED:START -->.*<!-- LAST_UPDATED:END -->|<!-- LAST_UPDATED:START -->${ts}<!-- LAST_UPDATED:END -->|" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/generated README.md
+          git commit -m "chore(profile): refresh cards [skip ci]" || exit 0
+          git push
