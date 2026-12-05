@@ -177,3 +177,9 @@ Native utilities, WebView hybrids, performance-minded mobile tooling.
 <sub>Open to collaboration on edge tooling, PWAs, Telegram bots and Android utilities. If something here helped you, a ⭐ goes a long way.</sub>
 
 </div>
+
+---
+<br/><br/>
+<i> Developed by SeyedZellollahi 🔱</i>
+
+</div>
